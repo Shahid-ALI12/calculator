@@ -6,9 +6,16 @@ Scientific and advanced mathematical operations
 
 import math
 import cmath
+import re
 from typing import Union, List, Tuple
 
 Number = Union[int, float, complex]
+
+
+class CalculatorError(Exception):
+    """Custom exception for calculator errors."""
+    pass
+
 
 class AdvancedCalculator:
     """Advanced scientific calculator with extended mathematical functions"""
@@ -174,6 +181,70 @@ class AdvancedCalculator:
         mean = AdvancedCalculator.mean(data)
         return sum((x - mean) ** 2 for x in data) / (len(data) - 1)
 
+    @staticmethod
+    def phase(z: complex) -> float:
+        """Return the phase (argument) of a complex number."""
+        return cmath.phase(z)
+
+    def evaluate(self, expression: str) -> Number:
+        """
+        Safely evaluate a mathematical expression string.
+        Supports: basic arithmetic, scientific functions, constants, statistics, complex numbers.
+        """
+        # Define allowed names
+        allowed_names = {
+            # Constants
+            'pi': self.PI, 'e': self.E, 'tau': self.TAU,
+            'inf': self.INF, 'nan': self.NAN,
+            # Basic operations
+            'add': self.add, 'subtract': self.subtract, 'multiply': self.multiply,
+            'divide': self.divide, 'power': self.power, 'modulo': self.modulo,
+            'floor_divide': self.floor_divide,
+            # Scientific
+            'sqrt': self.sqrt, 'cbrt': self.cbrt, 'log': self.log, 'log10': self.log10,
+            'ln': self.ln, 'exp': self.exp, 'factorial': self.factorial,
+            # Trigonometric
+            'sin': self.sin, 'cos': self.cos, 'tan': self.tan,
+            'asin': self.asin, 'acos': self.acos, 'atan': self.atan, 'atan2': self.atan2,
+            # Hyperbolic
+            'sinh': self.sinh, 'cosh': self.cosh, 'tanh': self.tanh,
+            # Angle conversion
+            'degrees': self.degrees, 'radians': self.radians,
+            # Statistics
+            'mean': self.mean, 'median': self.median, 'stdev': self.stdev, 'variance': self.variance,
+            # Complex
+            'complex': complex, 'real': lambda z: z.real if isinstance(z, complex) else z,
+            'imag': lambda z: z.imag if isinstance(z, complex) else 0,
+            'abs': abs, 'phase': self.phase,
+            # Built-ins
+            'abs': abs, 'round': round, 'min': min, 'max': max,
+            'sum': sum, 'len': len,
+        }
+        
+        # Sanitize expression - only allow safe characters
+        allowed_chars = set('0123456789+-*/().%^ ,[]_abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZj')
+        if not all(c in allowed_chars for c in expression):
+            raise CalculatorError(f"Invalid characters in expression: {expression}")
+        
+        # Replace ^ with ** for power
+        expression = expression.replace('^', '**')
+        
+        try:
+            # Compile and evaluate safely
+            code = compile(expression, '<string>', 'eval')
+            # Check for disallowed names
+            for name in code.co_names:
+                if name not in allowed_names:
+                    raise CalculatorError(f"Use of '{name}' not allowed")
+            result = eval(code, {"__builtins__": {}}, allowed_names)
+            return result
+        except CalculatorError:
+            raise
+        except ZeroDivisionError:
+            raise CalculatorError("Division by zero")
+        except Exception as e:
+            raise CalculatorError(f"Invalid expression: {e}")
+
 
 def demo():
     """Demo of advanced calculator features"""
@@ -234,6 +305,28 @@ def demo():
     print(f"  (3+4i) + (1+2i) = {calc.add(c1, c2)}")
     print(f"  (3+4i) * (1+2i) = {calc.multiply(c1, c2)}")
     print(f"  √(-4) = {calc.sqrt(-4)}")
+
+    # Expression evaluation
+    print("\nExpression Evaluation:")
+    expressions = [
+        "2 + 3 * 4",
+        "(2 + 3) * 4",
+        "2 ** 10",
+        "sqrt(16) + cbrt(27)",
+        "sin(pi/2) + cos(0)",
+        "log10(1000)",
+        "mean([1,2,3,4,5])",
+        "stdev([1,2,3,4,5])",
+        "abs(3 + 4j)",
+        "phase(1 + 1j)",
+        "factorial(5)",
+    ]
+    for expr in expressions:
+        try:
+            result = calc.evaluate(expr)
+            print(f"  {expr} = {result}")
+        except Exception as e:
+            print(f"  {expr} = Error: {e}")
 
 
 if __name__ == "__main__":
