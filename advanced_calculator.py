@@ -1,145 +1,24 @@
 #!/usr/bin/env python3
 """
-Advanced Calculator Module
-Scientific and advanced mathematical operations
+Advanced Scientific Calculator
+A comprehensive calculator with scientific functions, statistics, complex numbers, and expression evaluation.
 """
 
 import math
 import cmath
-import re
-from typing import Union, List, Tuple
+from typing import Union, List, Any
 
 Number = Union[int, float, complex]
+NumberList = List[Number]
 
 
 class CalculatorError(Exception):
-    """Custom exception for calculator errors."""
+    """Custom exception for calculator errors"""
     pass
 
 
 class AdvancedCalculator:
-    """Advanced scientific calculator with extended mathematical functions"""
-    
-    # Basic arithmetic
-    @staticmethod
-    def add(a: Number, b: Number) -> Number:
-        return a + b
-    
-    @staticmethod
-    def subtract(a: Number, b: Number) -> Number:
-        return a - b
-    
-    @staticmethod
-    def multiply(a: Number, b: Number) -> Number:
-        return a * b
-    
-    @staticmethod
-    def divide(a: Number, b: Number) -> Number:
-        if b == 0:
-            raise ValueError("Cannot divide by zero")
-        return a / b
-    
-    @staticmethod
-    def power(a: Number, b: Number) -> Number:
-        return a ** b
-    
-    @staticmethod
-    def modulo(a: Number, b: Number) -> Number:
-        return a % b
-    
-    @staticmethod
-    def floor_divide(a: Number, b: Number) -> Number:
-        if b == 0:
-            raise ValueError("Cannot divide by zero")
-        return a // b
-    
-    # Scientific functions
-    @staticmethod
-    def sqrt(x: Number) -> Number:
-        if isinstance(x, (int, float)) and x < 0:
-            return cmath.sqrt(x)
-        return math.sqrt(x)
-    
-    @staticmethod
-    def cbrt(x: Number) -> Number:
-        return x ** (1/3) if x >= 0 else -((-x) ** (1/3))
-    
-    @staticmethod
-    def log(x: Number, base: float = math.e) -> Number:
-        if x <= 0:
-            raise ValueError("Logarithm undefined for non-positive numbers")
-        return math.log(x, base)
-    
-    @staticmethod
-    def log10(x: Number) -> Number:
-        if x <= 0:
-            raise ValueError("Logarithm undefined for non-positive numbers")
-        return math.log10(x)
-    
-    @staticmethod
-    def ln(x: Number) -> Number:
-        return AdvancedCalculator.log(x)
-    
-    @staticmethod
-    def exp(x: Number) -> Number:
-        return math.exp(x)
-    
-    @staticmethod
-    def factorial(n: int) -> int:
-        if n < 0 or not isinstance(n, int):
-            raise ValueError("Factorial only defined for non-negative integers")
-        return math.factorial(n)
-    
-    # Trigonometric functions
-    @staticmethod
-    def sin(x: Number) -> Number:
-        return math.sin(x)
-    
-    @staticmethod
-    def cos(x: Number) -> Number:
-        return math.cos(x)
-    
-    @staticmethod
-    def tan(x: Number) -> Number:
-        return math.tan(x)
-    
-    @staticmethod
-    def asin(x: Number) -> Number:
-        return math.asin(x)
-    
-    @staticmethod
-    def acos(x: Number) -> Number:
-        return math.acos(x)
-    
-    @staticmethod
-    def atan(x: Number) -> Number:
-        return math.atan(x)
-    
-    @staticmethod
-    def atan2(y: Number, x: Number) -> Number:
-        return math.atan2(y, x)
-    
-    # Hyperbolic functions
-    @staticmethod
-    def sinh(x: Number) -> Number:
-        return math.sinh(x)
-    
-    @staticmethod
-    def cosh(x: Number) -> Number:
-        return math.cosh(x)
-    
-    @staticmethod
-    def tanh(x: Number) -> Number:
-        return math.tanh(x)
-    
-    # Angle conversion
-    @staticmethod
-    def degrees(x: Number) -> Number:
-        return math.degrees(x)
-    
-    @staticmethod
-    def radians(x: Number) -> Number:
-        return math.radians(x)
+    """Advanced scientific calculator with extensive mathematical functions."""
     
     # Constants
     PI = math.pi
@@ -148,44 +27,207 @@ class AdvancedCalculator:
     INF = float('inf')
     NAN = float('nan')
     
-    # Statistics
+    # Basic arithmetic operations
     @staticmethod
-    def mean(data: List[Number]) -> float:
+    def add(a: Number, b: Number) -> Number:
+        """Addition: a + b"""
+        return a + b
+    
+    @staticmethod
+    def subtract(a: Number, b: Number) -> Number:
+        """Subtraction: a - b"""
+        return a - b
+    
+    @staticmethod
+    def multiply(a: Number, b: Number) -> Number:
+        """Multiplication: a * b"""
+        return a * b
+    
+    @staticmethod
+    def divide(a: Number, b: Number) -> Number:
+        """Division: a / b"""
+        if b == 0:
+            raise CalculatorError("Division by zero")
+        return a / b
+    
+    @staticmethod
+    def power(a: Number, b: Number) -> Number:
+        """Exponentiation: a ** b"""
+        return a ** b
+    
+    @staticmethod
+    def modulo(a: Number, b: Number) -> Number:
+        """Modulo: a % b"""
+        if b == 0:
+            raise CalculatorError("Modulo by zero")
+        return a % b
+    
+    @staticmethod
+    def floor_divide(a: Number, b: Number) -> Number:
+        """Floor division: a // b"""
+        if b == 0:
+            raise CalculatorError("Floor division by zero")
+        return a // b
+    
+    # Scientific functions
+    @staticmethod
+    def sqrt(x: Number) -> Number:
+        """Square root: √x"""
+        if isinstance(x, (int, float)) and x < 0:
+            return cmath.sqrt(x)
+        return math.sqrt(x)
+    
+    @staticmethod
+    def cbrt(x: Number) -> Number:
+        """Cube root: ³√x"""
+        if x >= 0:
+            return x ** (1/3)
+        return -((-x) ** (1/3))
+    
+    @staticmethod
+    def log(x: Number, base: Number = math.e) -> Number:
+        """Logarithm: log_base(x)"""
+        if x <= 0:
+            raise CalculatorError("Logarithm undefined for non-positive numbers")
+        if base <= 0 or base == 1:
+            raise CalculatorError("Invalid logarithm base")
+        return math.log(x, base)
+    
+    @staticmethod
+    def log10(x: Number) -> Number:
+        """Base-10 logarithm"""
+        if x <= 0:
+            raise CalculatorError("Logarithm undefined for non-positive numbers")
+        return math.log10(x)
+    
+    @staticmethod
+    def ln(x: Number) -> Number:
+        """Natural logarithm: ln(x)"""
+        if x <= 0:
+            raise CalculatorError("Natural logarithm undefined for non-positive numbers")
+        return math.log(x)
+    
+    @staticmethod
+    def exp(x: Number) -> Number:
+        """Exponential: e^x"""
+        return math.exp(x)
+    
+    @staticmethod
+    def factorial(n: int) -> int:
+        """Factorial: n!"""
+        if not isinstance(n, int) or n < 0:
+            raise CalculatorError("Factorial requires non-negative integer")
+        return math.factorial(n)
+    
+    # Trigonometric functions (radians)
+    @staticmethod
+    def sin(x: Number) -> Number:
+        """Sine: sin(x)"""
+        return math.sin(x)
+    
+    @staticmethod
+    def cos(x: Number) -> Number:
+        """Cosine: cos(x)"""
+        return math.cos(x)
+    
+    @staticmethod
+    def tan(x: Number) -> Number:
+        """Tangent: tan(x)"""
+        return math.tan(x)
+    
+    @staticmethod
+    def asin(x: Number) -> Number:
+        """Arcsine: asin(x)"""
+        if isinstance(x, (int, float)) and (x < -1 or x > 1):
+            return cmath.asin(x)
+        return math.asin(x)
+    
+    @staticmethod
+    def acos(x: Number) -> Number:
+        """Arccosine: acos(x)"""
+        if isinstance(x, (int, float)) and (x < -1 or x > 1):
+            return cmath.acos(x)
+        return math.acos(x)
+    
+    @staticmethod
+    def atan(x: Number) -> Number:
+        """Arctangent: atan(x)"""
+        return math.atan(x)
+    
+    @staticmethod
+    def atan2(y: Number, x: Number) -> Number:
+        """Two-argument arctangent: atan2(y, x)"""
+        return math.atan2(y, x)
+    
+    # Hyperbolic functions
+    @staticmethod
+    def sinh(x: Number) -> Number:
+        """Hyperbolic sine"""
+        return math.sinh(x)
+    
+    @staticmethod
+    def cosh(x: Number) -> Number:
+        """Hyperbolic cosine"""
+        return math.cosh(x)
+    
+    @staticmethod
+    def tanh(x: Number) -> Number:
+        """Hyperbolic tangent"""
+        return math.tanh(x)
+    
+    # Angle conversion
+    @staticmethod
+    def degrees(rad: Number) -> Number:
+        """Radians to degrees"""
+        return math.degrees(rad)
+    
+    @staticmethod
+    def radians(deg: Number) -> Number:
+        """Degrees to radians"""
+        return math.radians(deg)
+    
+    # Statistics functions
+    @staticmethod
+    def mean(data: NumberList) -> float:
+        """Arithmetic mean"""
         if not data:
-            raise ValueError("Cannot calculate mean of empty sequence")
+            raise CalculatorError("Cannot calculate mean of empty sequence")
         return sum(data) / len(data)
     
     @staticmethod
-    def median(data: List[Number]) -> float:
+    def median(data: NumberList) -> float:
+        """Median (middle value)"""
         if not data:
-            raise ValueError("Cannot calculate median of empty sequence")
+            raise CalculatorError("Cannot calculate median of empty sequence")
         sorted_data = sorted(data)
         n = len(sorted_data)
         mid = n // 2
         if n % 2 == 0:
             return (sorted_data[mid - 1] + sorted_data[mid]) / 2
-        return sorted_data[mid]
+        return float(sorted_data[mid])
     
     @staticmethod
-    def stdev(data: List[Number]) -> float:
+    def stdev(data: NumberList) -> float:
+        """Sample standard deviation"""
         if len(data) < 2:
-            raise ValueError("Need at least 2 data points for standard deviation")
+            raise CalculatorError("Need at least 2 data points for standard deviation")
         mean = AdvancedCalculator.mean(data)
         variance = sum((x - mean) ** 2 for x in data) / (len(data) - 1)
         return math.sqrt(variance)
     
     @staticmethod
-    def variance(data: List[Number]) -> float:
+    def variance(data: NumberList) -> float:
+        """Sample variance"""
         if len(data) < 2:
-            raise ValueError("Need at least 2 data points for variance")
+            raise CalculatorError("Need at least 2 data points for variance")
         mean = AdvancedCalculator.mean(data)
         return sum((x - mean) ** 2 for x in data) / (len(data) - 1)
-
+    
     @staticmethod
     def phase(z: complex) -> float:
-        """Return the phase (argument) of a complex number."""
+        """Phase (argument) of a complex number"""
         return cmath.phase(z)
-
+    
     def evaluate(self, expression: str) -> Number:
         """
         Safely evaluate a mathematical expression string.
