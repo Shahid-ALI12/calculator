@@ -185,6 +185,53 @@ class AdvancedCalculator:
     def phase(z: complex) -> float:
         """Return the phase (argument) of a complex number."""
         return cmath.phase(z)
+    
+    # Number theory
+    @staticmethod
+    def gcd(a: int, b: int) -> int:
+        """Greatest Common Divisor (GCD) of two integers."""
+        if not isinstance(a, int) or not isinstance(b, int):
+            raise CalculatorError("GCD requires integers")
+        return math.gcd(a, b)
+    
+    @staticmethod
+    def lcm(a: int, b: int) -> int:
+        """Least Common Multiple (LCM) of two integers."""
+        if not isinstance(a, int) or not isinstance(b, int):
+            raise CalculatorError("LCM requires integers")
+        if a == 0 or b == 0:
+            return 0
+        return abs(a * b) // math.gcd(a, b)
+    
+    @staticmethod
+    def is_prime(n: int) -> bool:
+        """Check if a number is prime."""
+        if not isinstance(n, int) or n < 2:
+            return False
+        if n == 2:
+            return True
+        if n % 2 == 0:
+            return False
+        for i in range(3, int(math.sqrt(n)) + 1, 2):
+            if n % i == 0:
+                return False
+        return True
+    
+    @staticmethod
+    def prime_factors(n: int) -> List[int]:
+        """Return prime factorization of a positive integer."""
+        if not isinstance(n, int) or n < 2:
+            raise CalculatorError("Prime factors require integer >= 2")
+        factors = []
+        d = 2
+        while d * d <= n:
+            while n % d == 0:
+                factors.append(d)
+                n //= d
+            d += 1 if d == 2 else 2
+        if n > 1:
+            factors.append(n)
+        return factors
 
     def evaluate(self, expression: str) -> Number:
         """
@@ -216,6 +263,8 @@ class AdvancedCalculator:
             'complex': complex, 'real': lambda z: z.real if isinstance(z, complex) else z,
             'imag': lambda z: z.imag if isinstance(z, complex) else 0,
             'abs': abs, 'phase': self.phase,
+            # Number theory
+            'gcd': self.gcd, 'lcm': self.lcm, 'is_prime': self.is_prime, 'prime_factors': self.prime_factors,
             # Built-ins
             'abs': abs, 'round': round, 'min': min, 'max': max,
             'sum': sum, 'len': len,
@@ -306,6 +355,15 @@ def demo():
     print(f"  (3+4i) * (1+2i) = {calc.multiply(c1, c2)}")
     print(f"  √(-4) = {calc.sqrt(-4)}")
 
+    # Number theory
+    print("\nNumber Theory:")
+    print(f"  gcd(48, 18) = {calc.gcd(48, 18)}")
+    print(f"  lcm(12, 18) = {calc.lcm(12, 18)}")
+    print(f"  is_prime(17) = {calc.is_prime(17)}")
+    print(f"  is_prime(18) = {calc.is_prime(18)}")
+    print(f"  prime_factors(60) = {calc.prime_factors(60)}")
+    print(f"  prime_factors(97) = {calc.prime_factors(97)}")
+
     # Expression evaluation
     print("\nExpression Evaluation:")
     expressions = [
@@ -322,6 +380,22 @@ def demo():
         "factorial(5)",
     ]
     for expr in expressions:
+        try:
+            result = calc.evaluate(expr)
+            print(f"  {expr} = {result}")
+        except Exception as e:
+            print(f"  {expr} = Error: {e}")
+    
+    # Number theory expressions
+    print("\nNumber Theory Expressions:")
+    nt_expressions = [
+        "gcd(48, 18)",
+        "lcm(12, 18)",
+        "is_prime(17)",
+        "is_prime(18)",
+        "prime_factors(60)",
+    ]
+    for expr in nt_expressions:
         try:
             result = calc.evaluate(expr)
             print(f"  {expr} = {result}")
